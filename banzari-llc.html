@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banzari LLC — Dispatch Service for OTR Drivers</title>
+<meta name="description" content="Banzari LLC is a dedicated dispatch service for OTR owner-operators and small fleets. We book the loads, handle the paperwork, and keep your wheels turning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt: #16181A;
+    --asphalt-2: #202325;
+    --asphalt-3: #2B2F32;
+    --steel: #8A9098;
+    --steel-light: #B8BDC3;
+    --paper: #EEF0EE;
+    --paper-2: #E3E6E2;
+    --white: #F7F7F4;
+    --safety: #FF5A1F;
+    --safety-dark: #D6480F;
+    --sign-green: #0F5D3C;
+    --sign-green-dark: #0B4530;
+    --line-yellow: #FFC42C;
+    --radius: 2px;
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--paper);
+    color: var(--asphalt);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    color: var(--asphalt);
+  }
+  .mono{ font-family: 'Space Mono', monospace; }
+  a{ color: inherit; text-decoration: none; }
+  img{ max-width:100%; display:block; }
+  .wrap{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  :focus-visible{ outline: 3px solid var(--line-yellow); outline-offset: 2px; }
+  /* ---- dashed highway line divider (signature motif) ---- */
+  .roadline{
+    height: 10px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--line-yellow) 0px, var(--line-yellow) 34px,
+      transparent 34px, transparent 62px
+    );
+    opacity: 0.9;
+  }
+  .roadline.dark{ background: repeating-linear-gradient(90deg, var(--asphalt-3) 0px, var(--asphalt-3) 34px, transparent 34px, transparent 62px); }
+  /* ---- header ---- */
+  header{
+    position: sticky; top:0; z-index: 50;
+    background: var(--asphalt);
+    border-bottom: 3px solid var(--safety);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 28px;
+    max-width: 1160px; margin: 0 auto;
+  }
+  .logo{
+    font-family:'Oswald', sans-serif; font-weight:700; font-size: 26px;
+    color: var(--white); letter-spacing: 0.03em; display:flex; align-items:center; gap:10px;
+  }
+  .logo .dot{ width:10px; height:10px; background: var(--safety); border-radius:50%; display:inline-block; }
+  .logo small{ display:block; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.12em; color: var(--steel-light); text-transform:uppercase; font-weight:400; }
+  nav.links{ display:flex; gap:32px; align-items:center; }
+  nav.links a{
+    color: var(--steel-light); font-size: 14px; font-weight:600; text-transform:uppercase;
+    letter-spacing:0.06em; transition: color .15s ease;
+  }
+  nav.links a:hover{ color: var(--white); }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding: 12px 22px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+    font-size: 14px; border-radius: var(--radius); border: 2px solid transparent;
+    cursor:pointer; transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    font-family:'Oswald',sans-serif;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{ background: var(--safety); color: var(--white); }
+  .btn-primary:hover{ background: var(--safety-dark); }
+  .btn-outline{ background: transparent; border-color: var(--steel); color: var(--white); }
+  .btn-outline:hover{ border-color: var(--white); }
+  .header-cta{ display:flex; gap:12px; }
+  .navtoggle{ display:none; background:none; border:none; color:var(--white); font-size:26px; cursor:pointer; }
+  /* ---- hero ---- */
+  .hero{
+    position:relative; overflow:hidden;
+    background:
+      linear-gradient(180deg, rgba(22,24,26,0.55), rgba(22,24,26,0.92)),
+      repeating-linear-gradient(115deg, #1c1f21 0 2px, #16181A 2px 46px);
+    color: var(--white);
+    padding: 108px 0 96px;
+  }
+  .hero .wrap{ position:relative; z-index:2; }
+  .eyebrow{
+    font-family:'Space Mono', monospace; color: var(--line-yellow); font-size:13px;
+    letter-spacing: 0.18em; text-transform: uppercase; margin-bottom:18px; display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{ content:''; width:34px; height:2px; background: var(--line-yellow); display:inline-block; }
+  .hero h1{
+    font-size: clamp(40px, 6.2vw, 78px); font-weight:700; max-width: 900px;
+  }
+  .hero h1 span{ color: var(--safety); }
+  .hero p.lead{
+    max-width: 560px; margin-top: 24px; font-size: 18px; color: var(--steel-light); font-family:'Inter';
+  }
+  .hero-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top: 38px; }
+  .hero-phone{
+    margin-top: 44px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .hero-phone a.phone-big{
+    font-family:'Oswald',sans-serif; font-size: 30px; font-weight:600; color:var(--white);
+    border-bottom: 3px solid var(--safety); padding-bottom:2px;
+  }
+  .hero-phone .tag{ font-family:'Space Mono',monospace; font-size:12px; color:var(--steel-light); text-transform:uppercase; letter-spacing:0.1em; }
+  /* ---- stat strip ---- */
+  .stats{ background: var(--asphalt-2); border-top:1px solid var(--asphalt-3); border-bottom:1px solid var(--asphalt-3); }
+  .stats .wrap{ display:grid; grid-template-columns: repeat(4,1fr); gap:0; }
+  .stat{ padding: 30px 20px; text-align:center; border-left: 1px solid var(--asphalt-3); }
+  .stat:first-child{ border-left:none; }
+  .stat .num{ font-family:'Oswald',sans-serif; font-size:20px; color: var(--white); font-weight:600; text-transform:uppercase; }
+  .stat .lbl{ font-family:'Space Mono',monospace; font-size:11px; color: var(--steel); text-transform:uppercase; letter-spacing:0.08em; margin-top:6px; }
+  /* ---- section shell ---- */
+  section{ padding: 96px 0; }
+  .section-head{ max-width: 640px; margin-bottom: 56px; }
+  .section-head .eyebrow{ color: var(--safety-dark); }
+  .section-head .eyebrow::before{ background: var(--safety-dark); }
+  .section-head h2{ font-size: clamp(30px, 4vw, 46px); }
+  .section-head p{ margin-top:16px; color:#4B5157; font-size:16px; max-width: 540px; }
+  .section-dark{ background: var(--asphalt); color: var(--white); }
+  .section-dark .section-head h2{ color: var(--white); }
+  .section-dark .section-head p{ color: var(--steel-light); }
+  /* ---- services grid ---- */
+  .grid3{ display:grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .card{
+    background: var(--white); border: 1px solid var(--paper-2); padding: 32px 26px;
+    border-radius: var(--radius); position:relative; overflow:hidden;
+  }
+  .card::before{ content:''; position:absolute; top:0; left:0; right:0; height:4px; background: var(--safety); transform: scaleX(0); transform-origin:left; transition: transform .2s ease; }
+  .card:hover::before{ transform: scaleX(1); }
+  .card h3{ font-size: 19px; margin-top: 6px; }
+  .card p{ margin-top:10px; font-size: 14.5px; color:#565C62; }
+  .card .icon{ font-family:'Space Mono',monospace; font-size:12px; color: var(--safety-dark); letter-spacing:0.1em; text-transform:uppercase; }
+  /* ---- why us: sign-style grid ---- */
+  .why-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: 2px; background: var(--asphalt-3); border:1px solid var(--asphalt-3); }
+  .why-item{ background: var(--asphalt); padding: 30px 26px; }
+  .why-item h3{ color:var(--white); font-size:17px; display:flex; align-items:center; gap:10px; }
+  .why-item h3::before{ content:'\2726'; color: var(--safety); font-size:14px; }
+  .why-item p{ color: var(--steel-light); font-size: 14px; margin-top:10px; }
+  /* ---- how it works ---- */
+  .steps{ display:flex; flex-direction:column; }
+  .step{ display:grid; grid-template-columns: 110px 1fr; gap: 24px; padding: 28px 0; border-top:1px solid var(--paper-2); align-items:start; }
+  .step:last-child{ border-bottom:1px solid var(--paper-2); }
+  .step .mile{
+    font-family:'Space Mono',monospace; font-weight:700; font-size:15px; color:var(--white);
+    background: var(--sign-green); border:2px solid var(--white); box-shadow: 0 0 0 2px var(--sign-green-dark);
+    border-radius: 3px; width: 78px; height:56px; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.1;
+  }
+  .step .mile small{ display:block; font-size:8px; letter-spacing:0.1em; }
+  .step h3{ font-size: 19px; }
+  .step p{ margin-top:8px; color:#4B5157; font-size:14.5px; max-width: 560px; }
+  /* ---- requirements ---- */
+  .req-list{ display:grid; grid-template-columns: repeat(2,1fr); gap: 14px 34px; }
+  .req-list li{ list-style:none; display:flex; gap:12px; align-items:flex-start; font-size:15px; color:#3A3F44; padding: 10px 0; border-bottom: 1px dashed var(--paper-2); }
+  .req-list li::before{ content:'\2713'; font-weight:700; color: var(--sign-green); background: rgba(15,93,60,0.1); width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; }
+  /* ---- contact / sign section ---- */
+  .contact{ background: var(--sign-green); color: var(--white); position:relative; }
+  .contact::before{ content:''; position:absolute; inset:0; border: 10px solid var(--sign-green-dark); pointer-events:none; }
+  .contact-inner{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items:start; }
+  .contact h2{ color: var(--white); font-size: clamp(30px,4vw,44px); }
+  .contact .sub{ color: rgba(255,255,255,0.85); margin-top:14px; max-width: 480px; font-size:16px; }
+  .contact-methods{ margin-top: 34px; display:flex; flex-direction:column; gap: 18px; }
+  .cmethod{ display:flex; align-items:center; gap:16px; }
+  .cmethod .k{ font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color: rgba(255,255,255,0.7); width: 90px; flex-shrink:0; }
+  .cmethod .v{ font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; border-bottom: 2px solid rgba(255,255,255,0.4); padding-bottom:2px; }
+  .cmethod .v:hover{ border-color: var(--white); }
+  .card-white{ background: var(--white); color: var(--asphalt); padding: 36px 30px; border-radius: var(--radius); }
+  .card-white h3{ font-size:18px; }
+  .card-white p{ font-size: 14.5px; color:#4B5157; margin-top: 10px; }
+  .card-white .addr{ margin-top: 22px; padding-top:20px; border-top:1px dashed var(--paper-2); }
+  .card-white .addr .k{ font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8A9098; }
+  .card-white .addr .v{ font-size:15px; margin-top:6px; }
+  .card-white .maplink{ display:inline-block; margin-top:14px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color: var(--sign-green); border-bottom:2px solid var(--sign-green); }
+  /* ---- footer ---- */
+  footer{ background: var(--asphalt); color: var(--steel-light); padding: 48px 0 28px; }
+  .foot-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px; padding-bottom:28px; border-bottom:1px solid var(--asphalt-3); }
+  .foot-logo{ font-family:'Oswald',sans-serif; color:var(--white); font-size:20px; font-weight:700; }
+  .foot-links{ display:flex; gap:28px; flex-wrap:wrap; }
+  .foot-links a{ font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color: var(--steel-light); }
+  .foot-links a:hover{ color: var(--white); }
+  .foot-bottom{ margin-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; color: var(--steel); font-family:'Space Mono',monospace; }
+  /* ---- responsive ---- */
+  @media (max-width: 880px){
+    .grid3{ grid-template-columns: 1fr; }
+    .why-grid{ grid-template-columns: 1fr; }
+    .stats .wrap{ grid-template-columns: repeat(2,1fr); }
+    .stat:nth-child(3){ border-left:none; }
+    .contact-inner{ grid-template-columns: 1fr; }
+    .req-list{ grid-template-columns: 1fr; }
+    nav.links{ display:none; }
+    .header-cta .btn-outline{ display:none; }
+    .navtoggle{ display:block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="#top" class="logo">
+      <span class="dot"></span>
+      <span>BANZARI<br><small>Dispatch Services</small></span>
+    </a>
+    <nav class="links">
+      <a href="#services">Services</a>
+      <a href="#why">Why Us</a>
+      <a href="#how">How It Works</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-cta">
+      <a href="tel:+13073814747" class="btn btn-outline">Call Now</a>
+      <a href="#contact" class="btn btn-primary">Get Dispatched</a>
+    </div>
+    <button class="navtoggle" aria-label="menu">&#9776;</button>
+  </div>
+</header>
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">OTR Dispatch &middot; Sheridan, Wyoming</div>
+      <h1>Full loads.<br>Fewer headaches.<br><span>More miles.</span></h1>
+      <p class="lead">Banzari LLC handles the phones, the negotiating, and the paperwork so you can focus on driving. A dedicated dispatcher, real freight, and no forced dispatch — for owner-operators and small fleets running OTR.</p>
+      <div class="hero-cta">
+        <a href="tel:+13073814747" class="btn btn-primary">Call +1 307-381-4747</a>
+        <a href="https://wa.me/13073814747" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp Us</a>
+        <a href="https://t.me/+13073814747" target="_blank" rel="noopener" class="btn btn-outline">Telegram</a>
+      </div>
+      <div class="hero-phone">
+        <span class="tag">Talk to a dispatcher today</span>
+      </div>
+    </div>
+  </section>
+  <div class="roadline"></div>
+  <!-- STATS / COMMITMENTS -->
+  <div class="stats">
+    <div class="wrap">
+      <div class="stat">
+        <div class="num">24 / 7</div>
+        <div class="lbl">Dispatch Support</div>
+      </div>
+      <div class="stat">
+        <div class="num">Nationwide</div>
+        <div class="lbl">Lane Coverage</div>
+      </div>
+      <div class="stat">
+        <div class="num">No Forced</div>
+        <div class="lbl">Dispatch, Ever</div>
+      </div>
+      <div class="stat">
+        <div class="num">1 Dispatcher</div>
+        <div class="lbl">Dedicated To You</div>
+      </div>
+    </div>
+  </div>
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">What We Do</div>
+        <h2>Dispatch, handled end to end</h2>
+        <p>From the first load search to the final rate confirmation, we run the desk so your truck doesn't sit.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <div class="icon">01 / Freight</div>
+          <h3>Load Booking &amp; Negotiation</h3>
+          <p>We search the boards and our broker network, negotiate rates, and book freight that matches your truck, lanes, and home-time needs.</p>
+        </div>
+        <div class="card">
+          <div class="icon">02 / Paperwork</div>
+          <h3>Rate Cons &amp; Documentation</h3>
+          <p>Rate confirmations, BOLs, and check calls handled for you — we keep the paper trail clean so settlements move faster.</p>
+        </div>
+        <div class="card">
+          <div class="icon">03 / Planning</div>
+          <h3>Route &amp; Lane Planning</h3>
+          <p>We plan routes around your preferred lanes, hours of service, and home-time schedule instead of dispatching you blind.</p>
+        </div>
+        <div class="card">
+          <div class="icon">04 / Relationships</div>
+          <h3>Broker &amp; Shipper Network</h3>
+          <p>Established relationships with brokers and shippers mean better rates and repeat freight, not one-off spot loads.</p>
+        </div>
+        <div class="card">
+          <div class="icon">05 / Support</div>
+          <h3>Real-Time Driver Support</h3>
+          <p>A dispatcher who answers the phone — for detention issues, breakdowns, reroutes, or a load that needs to change fast.</p>
+        </div>
+        <div class="card">
+          <div class="icon">06 / Onboarding</div>
+          <h3>Fast, Simple Onboarding</h3>
+          <p>Get set up quickly with a straightforward carrier packet and a dispatcher assigned to you from day one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- WHY US -->
+  <section id="why" class="section-dark">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Why Drivers Choose Banzari</div>
+        <h2>Your truck. Your terms.</h2>
+        <p>We work for you, not the broker. That means honest rates and a dispatcher who actually picks up.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-item">
+          <h3>No Forced Dispatch</h3>
+          <p>You approve every load before it's booked. Turn down what doesn't work for your truck or your schedule.</p>
+        </div>
+        <div class="why-item">
+          <h3>Top-Paying Freight</h3>
+          <p>We negotiate hard on every rate confirmation and prioritize lanes that keep your truck loaded and moving.</p>
+        </div>
+        <div class="why-item">
+          <h3>Dedicated Dispatcher</h3>
+          <p>One point of contact who knows your truck, your preferences, and your home-time — not a call center rotation.</p>
+        </div>
+        <div class="why-item">
+          <h3>Home Time Respected</h3>
+          <p>Tell us your schedule and we plan lanes around it, so you get home when you need to.</p>
+        </div>
+        <div class="why-item">
+          <h3>Clear Communication</h3>
+          <p>Reach us by phone, WhatsApp, or Telegram — whichever is easiest for you, whenever you need us.</p>
+        </div>
+        <div class="why-item">
+          <h3>Owner-Operator Focused</h3>
+          <p>Built for independent drivers and small fleets who want a real partner running their freight desk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Getting Started</div>
+        <h2>From first call to first load</h2>
+        <p>Five steps, most drivers are running loads within a day or two of reaching out.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="mile">MI 01<br><small>CALL</small></div>
+          <div>
+            <h3>Reach Out</h3>
+            <p>Call, text, WhatsApp, or Telegram us with your truck type, trailer, home base, and preferred lanes.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="mile">MI 02<br><small>SETUP</small></div>
+          <div>
+            <h3>Quick Onboarding</h3>
+            <p>We get your carrier packet together and confirm your authority and insurance so you're ready to roll.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="mile">MI 03<br><small>MATCH</small></div>
+          <div>
+            <h3>We Find Your Loads</h3>
+            <p>Your dispatcher sources and negotiates freight that fits your lanes, rate expectations, and schedule.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="mile">MI 04<br><small>DRIVE</small></div>
+          <div>
+            <h3>You Drive, We Handle the Rest</h3>
+            <p>Documentation, check calls, and any issues on the road are handled by your dispatcher in real time.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="mile">MI 05<br><small>PAID</small></div>
+          <div>
+            <h3>Paperwork Submitted, You Get Paid</h3>
+            <p>Rate cons and delivery paperwork are submitted promptly to keep your settlements moving.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="roadline dark"></div>
+  <!-- REQUIREMENTS -->
+  <section id="requirements" class="section-dark">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Before You Call</div>
+        <h2>What you'll need to get started</h2>
+        <p>Have these ready and onboarding goes fast.</p>
+      </div>
+      <ul class="req-list">
+        <li>Active operating authority (MC / DOT)</li>
+        <li>Valid cargo and liability insurance</li>
+        <li>Truck and trailer details (year, type, capacity)</li>
+        <li>Valid CDL and current driver information</li>
+        <li>ELD-equipped equipment</li>
+        <li>Preferred home base and lane preferences</li>
+      </ul>
+    </div>
+  </section>
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="wrap contact-inner">
+      <div>
+        <div class="eyebrow" style="color:rgba(255,255,255,0.75)">Talk To A Dispatcher</div>
+        <h2>Let's get your truck loaded.</h2>
+        <p class="sub">Reach out however's easiest — we answer the phone, WhatsApp, and Telegram every day of the week.</p>
+        <div class="contact-methods">
+          <div class="cmethod">
+            <span class="k">Phone</span>
+            <a class="v" href="tel:+13073814747">+1 (307) 381-4747</a>
+          </div>
+          <div class="cmethod">
+            <span class="k">WhatsApp</span>
+            <a class="v" href="https://wa.me/13073814747" target="_blank" rel="noopener">+1 (307) 381-4747</a>
+          </div>
+          <div class="cmethod">
+            <span class="k">Telegram</span>
+            <a class="v" href="https://t.me/+13073814747" target="_blank" rel="noopener">+1 (307) 381-4747</a>
+          </div>
+          <div class="cmethod">
+            <span class="k">Email</span>
+            <a class="v" href="mailto:infobanzari@gmail.com">infobanzari@gmail.com</a>
+          </div>
+        </div>
+      </div>
+      <div class="card-white">
+        <h3>Banzari LLC</h3>
+        <p>Dispatch service for OTR owner-operators and small fleets, based in Sheridan, Wyoming.</p>
+        <div class="addr">
+          <div class="k">Office</div>
+          <div class="v">30 North Gold Street<br>Sheridan, WY 82801<br>United States</div>
+          <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=30+North+Gold+Street+Sheridan+WY+82801" target="_blank" rel="noopener">Get Directions &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-logo">BANZARI LLC</div>
+      <div class="foot-links">
+        <a href="#services">Services</a>
+        <a href="#why">Why Us</a>
+        <a href="#how">How It Works</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Banzari LLC &mdash; 30 North Gold Street, Sheridan, WY 82801, USA</span>
+      <span>+1 (307) 381-4747 &middot; infobanzari@gmail.com</span>
+    </div>
+  </div>
+</footer>
+<script>
+  document.querySelector('.navtoggle').addEventListener('click', function(){
+    var links = document.querySelector('nav.links');
+    var isOpen = links.style.display === 'flex';
+    links.style.display = isOpen ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'absolute';
+    links.style.top = '68px';
+    links.style.right = '20px';
+    links.style.background = '#16181A';
+    links.style.padding = '18px 22px';
+    links.style.border = '1px solid #2B2F32';
+    links.style.gap = '16px';
+  });
+</script>
+</body>
+</html>
